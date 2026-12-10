@@ -14,10 +14,15 @@ import {
 import { FilterFields } from "./filter-fields";
 import { SlidersHorizontal } from "lucide-react";
 import { AccountSelector } from "./account-selector";
+import { ranges } from "@/lib/workspace";
+import { useWorkspace } from "./workspace-provider";
 export const useFilters = () => {
   const params = useSearchParams();
   const { data } = useApi<{ timeZone: string }>("/api/settings");
-  const range = params.get("range") ?? "all",
+  const { preferences } = useWorkspace();
+  const range =
+      params.get("range") ??
+      (params.has("from") || params.has("to") ? "custom" : preferences.range),
     timeZone = data?.timeZone ?? "UTC";
   return useMemo(() => {
     const f = readFilters(new URLSearchParams(params.toString()));
@@ -71,7 +76,7 @@ export function FilterBar({ title, actions }: { title: string; actions?: React.R
           <>
             <AccountSelector />
             <div className="flex max-w-full shrink-0 items-center rounded-md border p-0.5">
-              {["7d", "30d", "90d", "ytd", "all"].map((range) => (
+              {ranges.map((range) => (
                 <Button
                   key={range}
                   variant={filters.range === range ? "secondary" : "ghost"}

@@ -11,6 +11,7 @@ import type {
 } from "@luxalgo/journal-core";
 import { dayKeyOf, relativeDrawdownCurve } from "@luxalgo/journal-core";
 import { CurrencyNotice } from "@/components/currency-notice";
+import { MacroDashboardCard } from "@/components/macro-watch";
 import type { CurrencyScope } from "@/lib/currencies";
 import { CalendarPnl } from "@/components/calendar-pnl";
 import { DailyBars } from "@/components/charts/daily-bars";
@@ -99,6 +100,7 @@ function Dashboard() {
   return (
     <>
       <FilterBar title="Dashboard" actions={<AddTradeDialog onSaved={refresh} />} />
+      <MacroDashboardCard />
       <DashboardContent
         data={data}
         loading={loading}

@@ -7,6 +7,7 @@ import { FILTER_KEYS } from "@luxalgo/journal-core";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   Globe,
+  Radio,
   ChartNoAxesCombined,
   Sparkles,
   BarChart3,
@@ -29,6 +30,8 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { pages, type PagePath } from "@/lib/workspace";
+import { useWorkspace } from "./workspace-provider";
 import { LuxAlgoMark } from "@/components/luxalgo-mark";
 import { PrivacyToggle } from "./privacy";
 import { ThemeToggle } from "./theme";
@@ -36,28 +39,25 @@ import { PageTransition } from "./page-transition";
 import { Button } from "./ui/button";
 import { HoverHint } from "./ui/tooltip";
 
-const NAV = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/calendar", label: "Calendar", icon: CalendarDays },
-  { href: "/journal", label: "Daily journal", icon: NotebookPen },
-  { href: "/weekly-review", label: "Weekly review", icon: Sparkles },
-  { href: "/trades", label: "Trades", icon: ListOrdered },
-  { href: "/markets", label: "Markets", icon: Globe },
-  { href: "/options", label: "Option Visualizer", icon: ChartNoAxesCombined },
-  { href: "/reports", label: "Reports", icon: BarChart3 },
-  { href: "/prop-firms", label: "Prop firms", icon: Landmark },
-  { href: "/notebook", label: "Notebook", icon: BookText },
-  { href: "/research", label: "Research", icon: Search },
-  { href: "/playbooks", label: "Playbooks", icon: BookOpen },
-  { href: "/progress", label: "Progress", icon: ListChecks },
-  { href: "/missed", label: "Missed trades", icon: BookmarkPlus },
-] as const;
-
-const NAV_SETUP = [
-  { href: "/import", label: "Import", icon: Import },
-  { href: "/accounts", label: "Accounts", icon: Wallet },
-  { href: "/settings", label: "Settings", icon: Settings },
-] as const;
+const icons = {
+  "/": LayoutDashboard,
+  "/macro-news": Radio,
+  "/calendar": CalendarDays,
+  "/journal": NotebookPen,
+  "/weekly-review": Sparkles,
+  "/trades": ListOrdered,
+  "/markets": Globe,
+  "/options": ChartNoAxesCombined,
+  "/reports": BarChart3,
+  "/prop-firms": Landmark,
+  "/notebook": BookText,
+  "/research": Search,
+  "/playbooks": BookOpen,
+  "/progress": ListChecks,
+  "/missed": BookmarkPlus,
+  "/import": Import,
+  "/accounts": Wallet,
+} satisfies Record<PagePath, typeof Globe>;
 
 const SIDEBAR_COLLAPSED_KEY = "journal-sidebar-collapsed-v1";
 
@@ -94,6 +94,9 @@ function NavLink({
 }
 
 export function Shell({ children }: { children: React.ReactNode }) {
+  const {
+    preferences: { sidebar },
+  } = useWorkspace();
   const pathname = usePathname();
   const search = useSearchParams();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -162,36 +165,36 @@ export function Shell({ children }: { children: React.ReactNode }) {
         if ((event.target as HTMLElement).closest("a")) setMenuOpen(false);
       }}
     >
-      {NAV.map(({ href, label, icon }) => (
-        <NavLink
-          key={href}
-          href={
-            href === "/prop-firms" ||
-            href === "/markets" ||
-            href === "/options" ||
-            href === "/research"
-              ? href
-              : filterQuery.size
-                ? `${href}?${filterQuery}`
-                : href
-          }
-          label={label}
-          icon={icon}
-          collapsed={collapsed}
-          active={href === "/" ? pathname === "/" : pathname.startsWith(href)}
-        />
-      ))}
+      {sidebar.order
+        .filter((href) => !sidebar.hidden.includes(href))
+        .map((href) => (
+          <NavLink
+            key={href}
+            href={
+              href === "/prop-firms" ||
+              href === "/markets" ||
+              href === "/macro-news" ||
+              href === "/options" ||
+              href === "/research"
+                ? href
+                : filterQuery.size
+                  ? `${href}?${filterQuery}`
+                  : href
+            }
+            label={pages[href as PagePath]}
+            icon={icons[href as PagePath]}
+            collapsed={collapsed}
+            active={href === "/" ? pathname === "/" : pathname.startsWith(href)}
+          />
+        ))}
       <div className="!my-3 border-t" />
-      {NAV_SETUP.map(({ href, label, icon }) => (
-        <NavLink
-          key={href}
-          href={filterQuery.size ? `${href}?${filterQuery}` : href}
-          label={label}
-          icon={icon}
-          collapsed={collapsed}
-          active={pathname.startsWith(href)}
-        />
-      ))}
+      <NavLink
+        href={filterQuery.size ? `/settings?${filterQuery}` : "/settings"}
+        label="Settings"
+        icon={Settings}
+        collapsed={collapsed}
+        active={pathname === "/settings"}
+      />
     </nav>
   );
   const footer = (

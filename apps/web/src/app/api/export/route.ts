@@ -30,6 +30,7 @@ import {
   getImportTimeZone,
 } from "@/server/settings";
 import { handler, ok } from "@/server/api";
+import { getWorkspace } from "@/server/workspace";
 import { attachmentExportRecord, EXPORT_ATTACHMENTS_NOTE } from "@/lib/export-format";
 
 /**
@@ -102,6 +103,7 @@ export const GET = handler(async (request: Request) => {
     propAudit: await db.select().from(propAudit),
     journalDefaults: await getJournalDefaults(),
     settings: {
+      workspace: await getWorkspace(),
       timeZone: await getTimeZone(),
       importTimeZone: await getImportTimeZone(),
       multipliers: await getMultipliers(),

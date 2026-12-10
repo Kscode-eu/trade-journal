@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import "./globals.css";
 import { Shell } from "@/components/shell";
+import { WorkspaceProvider } from "@/components/workspace-provider";
 import { PrivacyProvider } from "@/components/privacy";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/theme";
@@ -24,7 +25,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Suspense>
             <ThemeProvider>
               <PrivacyProvider>
-                <Shell>{children}</Shell>
+                <WorkspaceProvider>
+                  <Shell>{children}</Shell>
+                </WorkspaceProvider>
               </PrivacyProvider>
             </ThemeProvider>
           </Suspense>

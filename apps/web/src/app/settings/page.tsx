@@ -7,6 +7,7 @@ import {
   Database,
   Download,
   Globe,
+  LayoutDashboard,
   SlidersHorizontal,
   Sparkles,
 } from "lucide-react";
@@ -14,6 +15,7 @@ import { JournalDefaultSettings } from "@/components/journal-default-settings";
 import { ContractMultiplierSettings, TimeZoneSettings } from "@/components/journal-settings";
 import { MarketDataSettings } from "@/components/market-data-settings";
 import { AiSettings } from "@/components/ai-settings";
+import { WorkspaceSettings } from "@/components/workspace-settings";
 import { CurrencySettings } from "@/components/currency-settings";
 import { FilterBar } from "@/components/filter-bar";
 import { Button } from "@/components/ui/button";
@@ -28,6 +30,12 @@ const sections = [
     label: "General",
     icon: Globe,
     description: "Choose the timezones used to display and import your trades.",
+  },
+  {
+    id: "workspace",
+    label: "Workspace",
+    icon: LayoutDashboard,
+    description: "Choose your dashboard news, journal date range, and sidebar layout.",
   },
   {
     id: "trading",
@@ -167,6 +175,7 @@ function Settings() {
               </div>
               <div className="space-y-4">
                 {id === "general" && <TimeZoneSettings />}
+                {id === "workspace" && <WorkspaceSettings />}
                 {id === "trading" && (
                   <>
                     <ContractMultiplierSettings />
