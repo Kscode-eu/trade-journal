@@ -22,7 +22,7 @@ export function dashboardLayoutPresets(ids: string[]) {
     {
       name: "Trading day",
       description: "Calendar and recent trades first, then daily results.",
-      order: [8, 9, 0, 1, 3, 7, 15],
+      order: [8, 16, 9, 0, 1, 3, 7, 15],
     },
     {
       name: "Performance",

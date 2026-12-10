@@ -27,11 +27,9 @@ export interface Workspace {
   sidebar: DashboardArrangement;
   range: (typeof ranges)[number];
   impact: Impact;
-  showNews: boolean;
 }
 export const defaults: Workspace = {
   sidebar: normalizeArrangement(null, Object.keys(pages)),
   range: "all",
   impact: "Medium",
-  showNews: true,
 };

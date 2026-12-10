@@ -58,14 +58,6 @@ export function WorkspaceSettings() {
             <CardTitle>Dashboard & reports</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 text-sm">
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={value.showNews}
-                onChange={(e) => edit({ showNews: e.target.checked })}
-              />
-              Show the macro news countdown on the dashboard
-            </label>
             <div className="space-y-1">
               <label htmlFor="workspace-impact" className="font-medium">
                 News impact level

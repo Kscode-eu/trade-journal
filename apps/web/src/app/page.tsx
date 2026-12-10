@@ -100,7 +100,6 @@ function Dashboard() {
   return (
     <>
       <FilterBar title="Dashboard" actions={<AddTradeDialog onSaved={refresh} />} />
-      <MacroDashboardCard />
       <DashboardContent
         data={data}
         loading={loading}
@@ -227,6 +226,13 @@ function DashboardContent({
       <CurrencyNotice scope={data.currencyScope} />
       <DashboardLayout
         widgets={[
+          {
+            id: "widget-16",
+            label: "Macro news",
+            size: "full",
+            layoutGroup: "summary",
+            content: <MacroDashboardCard />,
+          },
           {
             id: "widget-0",
             label: "Net P&L",

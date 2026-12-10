@@ -15,6 +15,7 @@ import {
   Gauge,
   Percent,
   RotateCcw,
+  Radio,
   Scale,
   Search,
   SearchX,
@@ -61,6 +62,7 @@ const cardIcons: Record<string, LucideIcon> = {
   "Avg duration": Timer,
   "Best / worst day": CalendarCheck,
   "Trade time performance": Clock3,
+  "Macro news": Radio,
 };
 
 export function DashboardCustomizer(props: DashboardCustomizerProps) {

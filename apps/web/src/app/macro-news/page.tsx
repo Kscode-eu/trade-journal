@@ -7,6 +7,8 @@ import { MacroSummary, releaseTime, releaseUrl, useMacroWatch } from "@/componen
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { channels, guideFor, guides } from "@/lib/macro-guides";
+import { MacroReleaseCharts } from "@/components/macro-release-charts";
+import { expectedChange } from "@/lib/macro-history";
 
 export default function MacroNewsPage() {
   return (
@@ -24,13 +26,22 @@ function NewsDesk() {
   const router = useRouter();
   const id = params.get("event");
   const topic = params.get("guide");
-  const event = topic ? undefined : id ? watch.allEvents?.find((e) => e.id === id) : watch.featured;
+  const event = topic
+    ? undefined
+    : id
+      ? watch.allEvents?.find((e) => e.id === id)
+      : (watch.featured ?? watch.allEvents?.at(-1));
   const guide = topic
     ? guides.find((g) => g.title === topic)
     : event
       ? guideFor(event.title)
       : undefined;
   const channel = guide && channels[guide.channel];
+  const change =
+    event && expectedChange(event.previous, event.forecast, event.title === "Federal Funds Rate");
+  const surprise =
+    event?.actual &&
+    expectedChange(event.forecast, event.actual, event.title === "Federal Funds Rate");
   return (
     <>
       <header className="border-b px-4 py-3">
@@ -45,7 +56,7 @@ function NewsDesk() {
             </button>
           )}
         </div>
-        <div className="grid items-start gap-4 xl:grid-cols-[minmax(16rem,1fr)_minmax(0,2fr)]">
+        <div className="grid items-start gap-4 md:grid-cols-[minmax(13rem,1fr)_minmax(0,2.4fr)]">
           <Card>
             <CardHeader>
               <CardTitle>This week’s schedule</CardTitle>
@@ -60,14 +71,19 @@ function NewsDesk() {
                     key={e.id}
                     href={`${releaseUrl(e)}#release-guide`}
                     aria-current={e.id === event?.id ? "true" : undefined}
-                    className={`block rounded-md border px-3 py-2 hover:bg-accent ${e.id === event?.id ? "border-brand bg-accent" : "border-transparent"}`}
+                    className={`block rounded-md border-l-2 px-3 py-2 hover:bg-accent ${e.id === event?.id ? "border-brand bg-accent" : "border-border"}`}
                   >
                     <span className="block text-xs text-muted-foreground">
                       {releaseTime(e.at, watch.timeZone)} ·{" "}
                       {e.at <= watch.now ? "Past" : "Upcoming"}
                     </span>
                     <span className="text-sm font-medium">{e.title}</span>{" "}
-                    <Badge variant="outline">{e.impact}</Badge>
+                    <Badge variant={e.impact === "High" ? "loss" : "outline"}>{e.impact}</Badge>
+                    {e.actual && (
+                      <span className="block text-xs tabular-nums text-brand">
+                        Actual: {e.actual}
+                      </span>
+                    )}
                   </Link>
                 ))}
                 {!watch.allEvents?.length && (
@@ -103,17 +119,63 @@ function NewsDesk() {
                   ))}
                 </select>
               </label>
-              <h2 className="pt-3 text-xl font-semibold">
+              <div className="flex items-center gap-2 pt-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                {event ? "Selected release" : "Indicator guide"}{" "}
+                {event && (
+                  <Badge variant={event.impact === "High" ? "loss" : "secondary"}>
+                    {event.impact} impact
+                  </Badge>
+                )}
+              </div>
+              <h2 className="text-2xl font-semibold tracking-tight">
                 {event?.title ?? guide?.title ?? "How to read a release"}
               </h2>
               {event && (
                 <p className="text-sm text-muted-foreground">
-                  {releaseTime(event.at, watch.timeZone)} · Forecast: {event.forecast || "—"} ·
-                  Previous: {event.previous || "—"}
+                  {releaseTime(event.at, watch.timeZone)}
                 </p>
               )}
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
+              {event &&
+                (event.previous || event.forecast || event.actual ? (
+                  <dl className="grid grid-cols-2 gap-px rounded-lg border bg-muted/25 sm:grid-cols-4">
+                    {[
+                      ["Previous", event.previous],
+                      ["Forecast", event.forecast],
+                      [
+                        "Actual",
+                        event.actual ?? (event.at > watch.now ? "Pending" : "Unavailable"),
+                      ],
+                      event.actual ? ["Actual − forecast", surprise] : ["Expected change", change],
+                    ].map(([label, value]) => (
+                      <div key={label} className="min-w-0 px-2 py-3 sm:px-4">
+                        <dt className="text-xs text-muted-foreground">{label}</dt>
+                        <dd
+                          className={`mt-1 break-words font-semibold tabular-nums ${label === "Actual" && !event.actual ? "text-sm text-muted-foreground" : "text-lg sm:text-2xl"} ${label === "Actual" && event.actual ? "text-brand" : ""}`}
+                        >
+                          {value || "—"}
+                        </dd>
+                        {label === "Actual" && event.actualSource && (
+                          <dd className="text-xs text-muted-foreground">
+                            via {event.actualSource}
+                          </dd>
+                        )}
+                      </div>
+                    ))}
+                  </dl>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    No numerical reading is available for this event.
+                  </p>
+                ))}
+              {(event || guide) && (
+                <MacroReleaseCharts
+                  key={event?.id ?? guide?.title}
+                  title={event?.title ?? guide!.title}
+                  at={event?.at}
+                />
+              )}
               {id && !event && watch.events && (
                 <p>This release is no longer listed in the current week.</p>
               )}
@@ -169,8 +231,16 @@ function NewsDesk() {
             >
               Forex Factory
             </a>
-            . Checked every 15 minutes. Times are scheduled; the feed does not confirm actual
-            results. For unscheduled news, see{" "}
+            . Actual readings are checked every minute against the{" "}
+            <a
+              className={sourceLink}
+              href="https://www.tradingview.com/economic-calendar/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              TradingView economic calendar
+            </a>
+            . For unscheduled news, see{" "}
             <Link className={sourceLink} href="/markets?view=news">
               market headlines
             </Link>

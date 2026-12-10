@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { featuredRelease, parseCalendar } from "../src/lib/macro-calendar";
 import { guideFor } from "../src/lib/macro-guides";
+import { withReportedResults } from "../src/lib/macro-results";
 
 const release = {
   title: "Core CPI m/m",
@@ -11,6 +12,31 @@ const release = {
 const now = Date.parse("2026-03-10T12:30:00Z");
 
 describe("macro news watch", () => {
+  it("joins only the released US measure, including a zero reading", () => {
+    const calendar = parseCalendar([release, { ...release, title: "Core CPI y/y" }], now);
+    const row = {
+      country: "US",
+      date: new Date(now).toISOString(),
+      title: "Core Inflation Rate MoM",
+      actual: 0,
+      unit: "%",
+    };
+    const payload = {
+      result: [
+        row,
+        { ...row, country: "CA", actual: 4 },
+        { ...row, title: "Core Inflation Rate YoY", actual: null },
+      ],
+    };
+    expect(withReportedResults(calendar, payload, now).events.map((e) => e.actual)).toEqual([
+      "0%",
+      undefined,
+    ]);
+    expect(withReportedResults(calendar, payload, now - 1).events[0]?.actual).toBeUndefined();
+    expect(
+      withReportedResults(calendar, { result: [row, row] }, now).events[0]?.actual,
+    ).toBeUndefined();
+  });
   it("uses the supplied offset and keeps simultaneous releases, not duplicate rows", () => {
     const rows = [
       release,

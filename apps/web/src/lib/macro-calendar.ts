@@ -7,6 +7,8 @@ export interface MacroEvent {
   impact: Impact;
   forecast: string;
   previous: string;
+  actual?: string;
+  actualSource?: "Forex Factory" | "TradingView";
 }
 
 export interface MacroCalendar {
@@ -53,6 +55,9 @@ export function parseCalendar(body: unknown, now: number): MacroCalendar {
       impact: row.impact,
       forecast: typeof row.forecast === "string" ? row.forecast : "",
       previous: typeof row.previous === "string" ? row.previous : "",
+      ...(at <= now && typeof row.actual === "string" && /\d/.test(row.actual)
+        ? { actual: row.actual.trim(), actualSource: "Forex Factory" as const }
+        : {}),
     });
   }
   if (!current) throw new Error("Current week unavailable");

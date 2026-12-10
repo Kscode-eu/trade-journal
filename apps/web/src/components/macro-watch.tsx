@@ -12,6 +12,7 @@ import {
 } from "@/lib/macro-calendar";
 import { useApi } from "@/lib/use-api";
 import { Badge } from "./ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { useWorkspace } from "./workspace-provider";
 
 export function useMacroWatch() {
@@ -24,7 +25,7 @@ export function useMacroWatch() {
   useEffect(() => {
     setNow(Date.now());
     const clock = window.setInterval(() => setNow(Date.now()), 1000);
-    const poll = window.setInterval(refresh, 900_000);
+    const poll = window.setInterval(refresh, 60_000);
     window.addEventListener("focus", refresh);
     return () => {
       clearInterval(clock);
@@ -73,7 +74,13 @@ function countdown(ms: number) {
   return `${hours}h ${String(Math.floor(sec / 60) % 60).padStart(2, "0")}m ${String(sec % 60).padStart(2, "0")}s`;
 }
 
-export function MacroSummary({ watch }: { watch: ReturnType<typeof useMacroWatch> }) {
+export function MacroSummary({
+  watch,
+  embedded,
+}: {
+  watch: ReturnType<typeof useMacroWatch>;
+  embedded?: boolean;
+}) {
   const { events, now, featured: event, error, timeZone } = watch;
   const day = new Intl.DateTimeFormat("en-CA", { timeZone });
   const today = events?.filter((e) => day.format(e.at) === day.format(now)).length;
@@ -81,8 +88,12 @@ export function MacroSummary({ watch }: { watch: ReturnType<typeof useMacroWatch
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <Radio className="size-4 text-brand" aria-hidden />
-        <span className="font-semibold uppercase tracking-wide">Macro news</span>
+        {!embedded && (
+          <>
+            <Radio className="size-4 text-brand" aria-hidden />
+            <span className="font-semibold uppercase tracking-wide">Macro news</span>
+          </>
+        )}
         {event && (
           <Badge variant={event.impact === "High" ? "loss" : "secondary"}>
             {event.impact} impact
@@ -108,6 +119,8 @@ export function MacroSummary({ watch }: { watch: ReturnType<typeof useMacroWatch
           <p className="text-xs text-muted-foreground">
             {error ||
               (event ? releaseTime(event.at, timeZone) : "Scheduled releases · Forex Factory")}
+            {event?.actual &&
+              ` · Actual ${event.actual}${event.forecast ? ` vs forecast ${event.forecast}` : ""}`}
           </p>
         </div>
         {event && (
@@ -121,21 +134,23 @@ export function MacroSummary({ watch }: { watch: ReturnType<typeof useMacroWatch
 }
 
 export function MacroDashboardCard() {
-  const { preferences } = useWorkspace();
-  return preferences.showNews ? <DashboardCountdown /> : null;
-}
-
-function DashboardCountdown() {
   const watch = useMacroWatch();
   return (
     <Link
       href={releaseUrl(watch.featured)}
-      className="mx-4 mt-4 block rounded-lg border bg-card px-4 py-3 hover:border-brand focus-visible:outline-brand"
+      className="block h-full rounded-xl focus-visible:outline-brand"
     >
-      <MacroSummary watch={watch} />
-      <span className="mt-2 inline-flex items-center gap-1 text-xs text-brand">
-        View schedule & market impact <ArrowRight className="size-3" aria-hidden />
-      </span>
+      <Card className="h-full transition-colors hover:border-brand">
+        <CardHeader>
+          <CardTitle>Macro news</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          <MacroSummary watch={watch} embedded />
+          <span className="inline-flex items-center gap-1 text-xs text-brand">
+            View schedule & market impact <ArrowRight className="size-3" aria-hidden />
+          </span>
+        </CardContent>
+      </Card>
     </Link>
   );
 }

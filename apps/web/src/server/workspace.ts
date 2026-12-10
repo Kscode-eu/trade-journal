@@ -8,7 +8,6 @@ export function parseWorkspace(value: unknown): Workspace {
   const w = value as Workspace | null;
   requireValue(
     w &&
-      typeof w.showNews === "boolean" &&
       ranges.includes(w.range) &&
       typeof w.impact === "string" &&
       Object.hasOwn(impactRank, w.impact),
@@ -27,7 +26,6 @@ export function parseWorkspace(value: unknown): Workspace {
   return {
     range: w.range,
     impact: w.impact,
-    showNews: w.showNews,
     sidebar: normalizeArrangement(w.sidebar, Object.keys(pages)),
   };
 }
