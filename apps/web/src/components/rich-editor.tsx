@@ -17,6 +17,7 @@ import { fieldClass } from "@/components/filter-fields";
 import { postJson, useApi } from "@/lib/use-api";
 import { formatInlineSelection, remarkRepairSpacedEmphasis } from "@/lib/note-formatting";
 import { tradeLinkLabel, tradeMarkdownLink, type LinkableTrade } from "@/lib/trade-links";
+import { researchTemplate } from "@/lib/research-note";
 export function Markdown({ children }: { children: string }) {
   return (
     <div className="journal-markdown">
@@ -42,6 +43,7 @@ export function Markdown({ children }: { children: string }) {
   );
 }
 const BUILT_INS = [
+  { id: "research", name: "Research study", content: researchTemplate },
   {
     id: "pre",
     name: "Pre-market plan",

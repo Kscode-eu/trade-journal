@@ -7,10 +7,12 @@ import { FILTER_KEYS } from "@luxalgo/journal-core";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   Globe,
+  ChartNoAxesCombined,
   Sparkles,
   BarChart3,
   BookOpen,
   BookText,
+  Search,
   CalendarDays,
   Import,
   LayoutDashboard,
@@ -41,9 +43,11 @@ const NAV = [
   { href: "/weekly-review", label: "Weekly review", icon: Sparkles },
   { href: "/trades", label: "Trades", icon: ListOrdered },
   { href: "/markets", label: "Markets", icon: Globe },
+  { href: "/options", label: "Option Visualizer", icon: ChartNoAxesCombined },
   { href: "/reports", label: "Reports", icon: BarChart3 },
   { href: "/prop-firms", label: "Prop firms", icon: Landmark },
   { href: "/notebook", label: "Notebook", icon: BookText },
+  { href: "/research", label: "Research", icon: Search },
   { href: "/playbooks", label: "Playbooks", icon: BookOpen },
   { href: "/progress", label: "Progress", icon: ListChecks },
   { href: "/missed", label: "Missed trades", icon: BookmarkPlus },
@@ -162,7 +166,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <NavLink
           key={href}
           href={
-            href === "/prop-firms" || href === "/markets"
+            href === "/prop-firms" ||
+            href === "/markets" ||
+            href === "/options" ||
+            href === "/research"
               ? href
               : filterQuery.size
                 ? `${href}?${filterQuery}`
