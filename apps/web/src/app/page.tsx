@@ -12,6 +12,7 @@ import type {
 import { dayKeyOf, relativeDrawdownCurve } from "@luxalgo/journal-core";
 import { CurrencyNotice } from "@/components/currency-notice";
 import { MacroDashboardCard } from "@/components/macro-watch";
+import { FearCard, RegimeCard } from "@/components/market-conditions";
 import type { CurrencyScope } from "@/lib/currencies";
 import { CalendarPnl } from "@/components/calendar-pnl";
 import { DailyBars } from "@/components/charts/daily-bars";
@@ -111,6 +112,30 @@ function Dashboard() {
   );
 }
 
+const marketWidgets = [
+  {
+    id: "widget-17",
+    label: "Market fear",
+    size: "medium",
+    layoutGroup: "detail",
+    content: <FearCard />,
+  },
+  {
+    id: "widget-18",
+    label: "Market regimes",
+    size: "wide",
+    layoutGroup: "detail",
+    content: <RegimeCard className="h-full" />,
+  },
+] as const;
+
+function MarketOnlyLayout() {
+  // Reordering a market-only view must not discard hidden performance cards.
+  return (
+    <DashboardLayout widgets={[...marketWidgets]} storageKey="journal-market-only-layouts-v1" />
+  );
+}
+
 function DashboardContent({
   data,
   loading,
@@ -148,6 +173,7 @@ function DashboardContent({
     return (
       <>
         <CurrencyNotice scope={data.currencyScope} />
+        <MarketOnlyLayout />
         <div className="grid gap-3 p-4 sm:grid-cols-2">
           <Card>
             <CardHeader>
@@ -184,14 +210,19 @@ function DashboardContent({
   const currency = data.currencyScope.currency ?? "USD";
 
   if (m.totalTrades === 0)
-    return query ? (
-      <div>
-        <p className="p-12 text-center text-sm text-muted-foreground">
-          No trades match these filters. Clear or adjust Filters to see more results.
-        </p>
-      </div>
-    ) : (
-      <EmptyState />
+    return (
+      <>
+        <MarketOnlyLayout />
+        {query ? (
+          <div>
+            <p className="p-12 text-center text-sm text-muted-foreground">
+              No trades match these filters. Clear or adjust Filters to see more results.
+            </p>
+          </div>
+        ) : (
+          <EmptyState />
+        )}
+      </>
     );
 
   // Momentum: net P&L of the last 7 calendar days vs the 7 before them.
@@ -233,6 +264,7 @@ function DashboardContent({
             layoutGroup: "summary",
             content: <MacroDashboardCard />,
           },
+          ...marketWidgets,
           {
             id: "widget-0",
             label: "Net P&L",

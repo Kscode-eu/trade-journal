@@ -97,7 +97,13 @@ const dropAnimation: DropAnimation = {
   },
 };
 
-export function DashboardLayout({ widgets }: { widgets: Widget[] }) {
+export function DashboardLayout({
+  widgets,
+  storageKey = DASHBOARD_LAYOUT_KEY,
+}: {
+  widgets: Widget[];
+  storageKey?: string;
+}) {
   const idsKey = JSON.stringify(widgets.map((widget) => widget.id));
   const ids = useMemo(() => JSON.parse(idsKey) as string[], [idsKey]);
   const initial = useMemo(() => normalizeArrangement(null, ids), [ids]);
@@ -142,7 +148,7 @@ export function DashboardLayout({ widgets }: { widgets: Widget[] }) {
       // blocking until every card and chart has rendered.
       startTransition(() => {
         try {
-          const next = readDashboardPreferences(localStorage.getItem(DASHBOARD_LAYOUT_KEY), ids);
+          const next = readDashboardPreferences(localStorage.getItem(storageKey), ids);
           stateRef.current = next;
           setState(next);
           setError("");
@@ -157,11 +163,11 @@ export function DashboardLayout({ widgets }: { widgets: Widget[] }) {
     }
     read();
     const sync = (event: StorageEvent) => {
-      if (event.key === DASHBOARD_LAYOUT_KEY || event.key === null) read();
+      if (event.key === storageKey || event.key === null) read();
     };
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
-  }, [ids]);
+  }, [ids, storageKey]);
 
   function update(
     change: (previous: DashboardPreferences) => DashboardPreferences,
@@ -172,7 +178,7 @@ export function DashboardLayout({ widgets }: { widgets: Widget[] }) {
     stateRef.current = next;
     setState(next);
     try {
-      localStorage.setItem(DASHBOARD_LAYOUT_KEY, JSON.stringify(next));
+      localStorage.setItem(storageKey, JSON.stringify(next));
       setError("");
       setFeedback(message);
       return true;

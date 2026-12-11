@@ -1,5 +1,7 @@
 "use client";
 import { AiRecap } from "@/components/ai-recap";
+import { RegimeCard } from "@/components/market-conditions";
+import { dayKeyOf } from "@luxalgo/journal-core";
 
 import Link from "next/link";
 import { Suspense, use, useRef, useState } from "react";
@@ -77,6 +79,16 @@ function JournalDay({ date }: { date: string }) {
       />
       <div className="grid gap-3 p-4 xl:grid-cols-3">
         <div className="min-w-0 space-y-3 xl:col-span-2">
+          {date === dayKeyOf(new Date().toISOString(), timeZone) && (
+            <RegimeCard
+              onLog={
+                data
+                  ? (decision) =>
+                      scheduleSave([latestNote.current, decision].filter(Boolean).join("\n\n"))
+                  : undefined
+              }
+            />
+          )}
           {m && m.closedTrades > 0 ? (
             <Card>
               <CardHeader>

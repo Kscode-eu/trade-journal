@@ -21,8 +21,8 @@ export function dashboardLayoutPresets(ids: string[]) {
     },
     {
       name: "Trading day",
-      description: "Calendar and recent trades first, then daily results.",
-      order: [8, 16, 9, 0, 1, 3, 7, 15],
+      description: "Calendar, market conditions, recent trades, and daily results.",
+      order: [8, 16, 17, 18, 9, 0, 1, 3, 7, 15],
     },
     {
       name: "Performance",
@@ -34,19 +34,21 @@ export function dashboardLayoutPresets(ids: string[]) {
       description: "Drawdown, streaks, expectancy, and daily swings.",
       order: [10, 11, 12, 14, 6, 7],
     },
-  ].map(({ order, ...preset }) => {
-    const selected = order.map((id) => `widget-${id}`);
-    return {
-      ...preset,
-      arrangement: normalizeArrangement(
-        {
-          order: selected,
-          hidden: selected.length ? ids.filter((id) => !selected.includes(id)) : [],
-        },
-        ids,
-      ),
-    };
-  });
+  ]
+    .map(({ order, ...preset }) => {
+      const selected = order.map((id) => `widget-${id}`);
+      return {
+        ...preset,
+        arrangement: normalizeArrangement(
+          {
+            order: selected,
+            hidden: selected.length ? ids.filter((id) => !selected.includes(id)) : [],
+          },
+          ids,
+        ),
+      };
+    })
+    .filter((preset) => preset.arrangement.hidden.length < ids.length);
 }
 
 /**

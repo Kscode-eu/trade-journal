@@ -27,6 +27,11 @@ Trade Journal is a [LuxAlgo](https://luxalgo.com) open-source project.
 
 _Dashboard with generated demo data. All screenshots below use synthetic records, not a real trading account._
 
+**Before a session:** The movable **Market fear** card blends VIX with Nasdaq-100 direction.
+**Market regimes** compares gold (GLD), US tech (Nasdaq-100), and Bitcoin over 10 sessions or
+3 hours. When a market is sideways, open **Daily journal → View my day** to log a sit-out
+decision alongside your notes. Readings use completed Yahoo Finance bars and show their dates.
+
 > ⚠️ **Early release.** APIs and schema may still move before 1.0. Parser validation varies by format, from synthetic fixtures to cross-checked field sources; per-format status lives in [docs/importers.md](docs/importers.md).
 
 ## Quickstart
